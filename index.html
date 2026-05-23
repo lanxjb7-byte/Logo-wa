@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LOGO LANX CIHUY</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Orbitron,sans-serif;}
+
+body{
+background:#000;
+color:#fff;
+display:flex;
+justify-content:center;
+padding:20px;
+}
+
+.container{
+width:100%;
+max-width:450px;
+background:#111;
+border:2px solid #00eaff;
+border-radius:20px;
+padding:15px;
+box-shadow:0 0 25px #00eaff55;
+}
+
+h1{
+text-align:center;
+color:#00eaff;
+margin-bottom:10px;
+}
+
+.canvasBox{
+width:100%;
+height:430px;
+background:#000;
+border-radius:15px;
+overflow:hidden;
+position:relative;
+border:2px solid #00eaff;
+touch-action:none;
+}
+
+#bg{
+position:absolute;
+width:100%;
+height:100%;
+object-fit:cover;
+opacity:.4;
+}
+
+/* LOGO */
+#logo{
+position:absolute;
+width:150px;
+height:150px;
+top:120px;
+left:120px;
+filter:drop-shadow(0 0 10px #00eaff);
+}
+
+/* TEXT */
+#text{
+position:absolute;
+bottom:80px;
+left:50%;
+transform:translateX(-50%);
+font-size:22px;
+text-align:center;
+text-shadow:0 0 10px #00eaff;
+cursor:grab;
+}
+
+/* NOMOR JB */
+#jb{
+position:absolute;
+bottom:30px;
+left:50%;
+transform:translateX(-50%);
+font-size:18px;
+color:#00eaff;
+text-shadow:0 0 10px #00eaff;
+cursor:grab;
+}
+
+/* INPUT */
+input,button{
+width:100%;
+margin-top:10px;
+padding:12px;
+border-radius:10px;
+border:none;
+outline:none;
+}
+
+input{
+background:#1b1b1b;
+color:#fff;
+border:1px solid #00eaff55;
+}
+
+button{
+background:#00eaff;
+font-weight:bold;
+cursor:pointer;
+}
+
+button:hover{transform:scale(1.03);}
+
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>LOGO LANX</h1>
+
+<div class="canvasBox" id="box">
+
+<img id="bg">
+<img id="logo">
+
+<div id="text">LANX CIHUYY</div>
+<div id="jb">WA:08XXXXXXX</div>
+
+</div>
+
+<input id="name" placeholder="Nama Logo">
+<button onclick="setText()">SET NAMA</button>
+
+<input id="jbInput" placeholder="Nomor WA (contoh: 08XXXXX)">
+<button onclick="setJB()">SET NOMOR WA</button>
+
+<label>Upload Gambar</label>
+<input type="file" id="logoUpload">
+
+<label>Upload Background</label>
+<input type="file" id="bgUpload">
+
+<label>Ukuran Logo</label>
+<input type="range" min="50" max="300" value="150" id="zoom">
+
+<label>Rotate Logo</label>
+<input type="range" min="0" max="360" value="0" id="rotate">
+
+<button onclick="download()">DOWNLOAD LOGO</button>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+<script>
+
+const logo = document.getElementById("logo");
+const bg = document.getElementById("bg");
+const text = document.getElementById("text");
+const jb = document.getElementById("jb");
+
+let dragTarget = null;
+
+// TEXT
+function setText(){
+text.innerText = document.getElementById("name").value || "LANX JB";
+}
+
+// JB NUMBER
+function setJB(){
+jb.innerText = document.getElementById("jbInput").value || "JB-001";
+}
+
+// UPLOAD LOGO
+document.getElementById("logoUpload").onchange = e=>{
+let r = new FileReader();
+r.onload = ev=> logo.src = ev.target.result;
+r.readAsDataURL(e.target.files[0]);
+}
+
+// UPLOAD BG
+document.getElementById("bgUpload").onchange = e=>{
+let r = new FileReader();
+r.onload = ev=> bg.src = ev.target.result;
+r.readAsDataURL(e.target.files[0]);
+}
+
+/* ===== DRAG SYSTEM (LOGO + TEXT + JB) ===== */
+
+function enableDrag(el){
+
+el.onmousedown = el.ontouchstart = e=>{
+dragTarget = el;
+};
+
+document.onmousemove = document.ontouchmove = e=>{
+if(!dragTarget) return;
+
+let x = e.touches ? e.touches[0].clientX : e.clientX;
+let y = e.touches ? e.touches[0].clientY : e.clientY;
+
+let box = document.getElementById("box").getBoundingClientRect();
+
+dragTarget.style.left = (x - box.left - 50) + "px";
+dragTarget.style.top = (y - box.top - 50) + "px";
+dragTarget.style.transform = "none";
+};
+
+document.onmouseup = document.ontouchend = ()=>{
+dragTarget = null;
+};
+
+}
+
+enableDrag(logo);
+enableDrag(text);
+enableDrag(jb);
+
+// ZOOM
+document.getElementById("zoom").oninput = e=>{
+logo.style.width = e.target.value + "px";
+logo.style.height = e.target.value + "px";
+}
+
+// ROTATE
+document.getElementById("rotate").oninput = e=>{
+logo.style.transform = `rotate(${e.target.value}deg)`;
+}
+
+// DOWNLOAD HD
+function download(){
+html2canvas(document.getElementById("box"),{
+scale:3,
+useCORS:true
+}).then(canvas=>{
+let a=document.createElement("a");
+a.download="logo-ultra-v2.png";
+a.href=canvas.toDataURL("image/png");
+a.click();
+});
+}
+
+</script>
+
+</body>
+</html>
